@@ -40,7 +40,9 @@ import org.spdx.jacksonstore.MultiFormatStore.Format;
 import org.spdx.library.ModelCopyManager;
 import org.spdx.library.SpdxModelFactory;
 import org.spdx.library.model.v3_0_1.SpdxConstantsV3;
+import org.spdx.library.model.v3_0_1.core.Agent;
 import org.spdx.library.model.v3_0_1.core.Element;
+import org.spdx.library.model.v3_0_1.core.Organization;
 import org.spdx.library.model.v3_0_1.core.Relationship;
 import org.spdx.library.model.v3_0_1.core.RelationshipType;
 import org.spdx.library.model.v3_0_1.core.SpdxDocument;
@@ -110,11 +112,40 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     assertTrue( relationships.contains( "junit->hamcrest-core" ) || relationships.contains( "junit->org.hamcrest:hamcrest-core" ) );
   }
 
+  @Test
+  public void testCreatedByFallsBackToOrganization() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-v3.xml" );
+    SpdxDocument result = runMojoWithPom( pom );
+
+    assertEquals( 1, result.getCreationInfo().getCreatedBys().size() );
+    Agent creator = result.getCreationInfo().getCreatedBys().iterator().next();
+    assertTrue( creator instanceof Organization );
+    assertEquals( "Linux Foundation", creator.getName().get() );
+  }
+
+  @Test
+  public void testNoCreatorsAndNoOrganization() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-v3.xml" );
+    MavenProject project = readMavenProject( pom );
+    project.getModel().setOrganization( null );
+    SpdxDocument result = runMojoWithProject( project );
+
+    // only a warning is logged, the document is still written
+    assertTrue( result.getCreationInfo().getCreatedBys().isEmpty() );
+  }
+
   // -- Configure mojo loader
 
   private SpdxDocument runMojoWithPom( File pom ) throws Exception
   {
-    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( readMavenProject( pom ), "createSPDX" );
+    return runMojoWithProject( readMavenProject( pom ) );
+  }
+
+  private SpdxDocument runMojoWithProject( MavenProject project ) throws Exception
+  {
+    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( project, "createSPDX" );
     mojo.execute();
 
     File artifactFile = (File) getVariableValueFromObject( mojo, "spdxFile" );

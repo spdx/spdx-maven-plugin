@@ -103,6 +103,7 @@ public class SpdxV3DocumentBuilder
         {
             modelStore = new JsonLDStore( new InMemSpdxStore() );
             creationInfo = new CreationInfo( modelStore, modelStore.getNextId( IdType.Anonymous ), copyManager, true, namespaceUri.toString() );
+            creationInfo.setSpecVersion( SpdxConstantsV3.MODEL_SPEC_VERSION );
             sbom = creationInfo.createSbom( namespaceUri + "sbom" ).build();
             spdxDoc = sbom.createSpdxDocument( namespaceUri + "/Document" )
                             .addRootElement( sbom )
@@ -239,6 +240,20 @@ public class SpdxV3DocumentBuilder
                 LOG.warn( "Invalid creator string, {} will be skipped.", parameterCreator );
             }
             
+        }
+        if ( creationInfo.getCreatedBys().isEmpty() )
+        {
+            // SPDX 3 requires at least one agent in createdBy, so fall back to the POM organization
+            if ( Objects.nonNull( projectInformation.getSupplier() ) )
+            {
+                creationInfo.getCreatedBys().add( Spdx2to3Converter.stringToAgent( projectInformation.getSupplier(), creationInfo ) );
+            }
+            else
+            {
+                LOG.warn( "No Person or Organization creator is configured and the POM has no organization name, " +
+                        "so the SPDX document has no createdBy agent and will not pass validation. " +
+                        "Add a creator such as \"Organization: name\"." );
+            }
         }
         String comment = projectInformation.getCreatorComment();
         if ( Objects.nonNull( comment ) && !comment.isBlank() )
