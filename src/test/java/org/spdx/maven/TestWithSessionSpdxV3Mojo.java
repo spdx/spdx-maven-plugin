@@ -47,6 +47,7 @@ import org.spdx.library.model.v3_0_1.core.Relationship;
 import org.spdx.library.model.v3_0_1.core.RelationshipType;
 import org.spdx.library.model.v3_0_1.core.SpdxDocument;
 import org.spdx.library.model.v3_0_1.software.SpdxPackage;
+import org.spdx.maven.utils.SpdxBuilderException;
 import org.spdx.spdxRdfStore.RdfStore;
 import org.spdx.storage.ISerializableModelStore;
 import org.spdx.storage.simple.InMemSpdxStore;
@@ -130,10 +131,15 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-v3.xml" );
     MavenProject project = readMavenProject( pom );
     project.getModel().setOrganization( null );
-    SpdxDocument result = runMojoWithProject( project );
-
-    // only a warning is logged, the document is still written
-    assertTrue( result.getCreationInfo().getCreatedBys().isEmpty() );
+    try
+    {
+      runMojoWithProject( project );
+      fail( "No createdBy agent did not fail like it should" );
+    }
+    catch ( SpdxBuilderException e )
+    {
+      assertTrue( e.getCause().getMessage().startsWith( "No Person or Organization creator is configured" ) );
+    }
   }
 
   // -- Configure mojo loader

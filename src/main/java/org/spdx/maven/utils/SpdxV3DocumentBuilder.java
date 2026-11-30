@@ -210,8 +210,9 @@ public class SpdxV3DocumentBuilder
      *
      * @param projectInformation project level information including the creators
      * @throws InvalidSPDXAnalysisException on SPDX parsing errors
+     * @throws SpdxBuilderException if there is no creator and no POM organization to use as the createdBy agent
      */
-    private void fillCreatorInfo( SpdxProjectInformation projectInformation ) throws InvalidSPDXAnalysisException
+    private void fillCreatorInfo( SpdxProjectInformation projectInformation ) throws InvalidSPDXAnalysisException, SpdxBuilderException
     {
         CreationInfo creationInfo = spdxDoc.getCreationInfo();
         requireNonNull( creationInfo, "CreationInfo for the SPDX document must not be null" );
@@ -250,8 +251,8 @@ public class SpdxV3DocumentBuilder
             }
             else
             {
-                LOG.warn( "No Person or Organization creator is configured and the POM has no organization name, " +
-                        "so the SPDX document has no createdBy agent and will not pass validation. " +
+                throw new SpdxBuilderException( "No Person or Organization creator is configured and the POM has no organization name, " +
+                        "so the SPDX document would have no createdBy agent and would not pass validation. " +
                         "Add a creator such as \"Organization: name\"." );
             }
         }
