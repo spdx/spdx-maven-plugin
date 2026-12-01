@@ -153,6 +153,10 @@ public class SpdxV3DocumentBuilder
             projectPackage = createSpdxPackage( projectInformation );
             sbom.getRootElements().add( projectPackage );
         }
+        catch ( SpdxBuilderException e )
+        {
+            throw e;
+        }
         catch ( InvalidSPDXAnalysisException | MojoExecutionException e )
         {
             throw new SpdxBuilderException( "Error adding package information to SPDX document", e );
@@ -253,7 +257,7 @@ public class SpdxV3DocumentBuilder
             {
                 throw new SpdxBuilderException( "No Person or Organization creator is configured and the POM has no organization name, " +
                         "so the SPDX document would have no createdBy agent and would not pass validation. " +
-                        "Add a creator such as \"Organization: name\"." );
+                        "Add a <creators> entry such as \"Organization: name\", or an <organization> with a <name> to the POM." );
             }
         }
         String comment = projectInformation.getCreatorComment();
