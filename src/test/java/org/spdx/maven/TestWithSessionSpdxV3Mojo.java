@@ -138,7 +138,7 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     }
     catch ( SpdxBuilderException e )
     {
-      assertTrue( e.getCause().getMessage().startsWith( "No Person or Organization creator is configured" ) );
+      assertTrue( e.getMessage().startsWith( "No Person or Organization creator is configured" ) );
     }
   }
 
