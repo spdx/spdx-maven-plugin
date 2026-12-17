@@ -526,6 +526,17 @@ public class CreateSpdxMojo extends AbstractMojo
     protected boolean generatePurls = true;
 
     /**
+     * If true, the goal fails when the generated SPDX document does not pass verification.
+     * If false, the verification errors are only logged as a warning.
+     * Deprecated license IDs reported by the SPDX 2 verification are only logged as a warning in both cases.
+     * This does not change the check for a missing SPDX 3 creator, which always fails the goal.
+     *
+     * @since 1.0.5
+     */
+    @Parameter( property = "spdx.failOnInvalidSpdx", defaultValue = "true" )
+    protected boolean failOnInvalidSpdx = true;
+
+    /**
      * If true, include system scope in dependency graph
      * @since 0.8.0
      */
@@ -640,15 +651,43 @@ public class CreateSpdxMojo extends AbstractMojo
         // save result to SPDX file
         builder.saveSpdxDocumentToFile();
 
-        // attach
-        projectHelper.attachArtifact( mavenProject, artifactType, spdxFile );
-
         // check errors
         List<String> spdxErrors = builder.verify();
         if ( spdxErrors != null && !spdxErrors.isEmpty() )
         {
-            getLog().warn( "The following errors were found in the SPDX file:\n " + String.join( "\n ", spdxErrors ) );
+            // Deprecated license IDs are only warnings, as in the tools-java Verify tool
+            List<String> deprecatedLicenseWarnings = new ArrayList<>();
+            List<String> errors = new ArrayList<>();
+            for ( String spdxError : spdxErrors )
+            {
+                if ( spdxError.contains( " is deprecated." ) )
+                {
+                    deprecatedLicenseWarnings.add( spdxError );
+                }
+                else
+                {
+                    errors.add( spdxError );
+                }
+            }
+            if ( !deprecatedLicenseWarnings.isEmpty() )
+            {
+                getLog().warn( "The following deprecated license IDs were found in the SPDX file and should be updated:\n " +
+                        String.join( "\n ", deprecatedLicenseWarnings ) );
+            }
+            if ( !errors.isEmpty() )
+            {
+                String errorMessage = "The following errors were found in the SPDX file:\n " + String.join( "\n ", errors );
+                if ( failOnInvalidSpdx )
+                {
+                    throw new MojoExecutionException( errorMessage + "\nFix the errors above, or set <failOnInvalidSpdx>false</failOnInvalidSpdx> " +
+                            "in the plugin configuration (or -Dspdx.failOnInvalidSpdx=false) to only log them as a warning." );
+                }
+                getLog().warn( errorMessage );
+            }
         }
+
+        // attach
+        projectHelper.attachArtifact( mavenProject, artifactType, spdxFile );
     }
 
     private OutputFormat prepareOutput()

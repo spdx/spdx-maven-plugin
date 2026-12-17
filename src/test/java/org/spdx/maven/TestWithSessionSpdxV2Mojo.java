@@ -17,6 +17,7 @@ import org.apache.maven.execution.DefaultMavenExecutionResult;
 import org.apache.maven.execution.MavenExecutionRequest;
 import org.apache.maven.execution.MavenExecutionResult;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -41,7 +42,9 @@ import org.spdx.library.SpdxModelFactory;
 import org.spdx.library.model.v2.Relationship;
 import org.spdx.library.model.v2.SpdxConstantsCompatV2;
 import org.spdx.library.model.v2.SpdxDocument;
+import org.spdx.library.model.v2.SpdxElement;
 import org.spdx.library.model.v2.SpdxPackage;
+import org.spdx.library.model.v2.license.AnyLicenseInfo;
 import org.spdx.spdxRdfStore.RdfStore;
 import org.spdx.storage.ISerializableModelStore;
 import org.spdx.storage.simple.InMemSpdxStore;
@@ -129,11 +132,77 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
     assertFalse( packages.contains( "hamcrest-core" ) || packages.contains( "org.hamcrest:hamcrest-core" ) );
   }
 
+  @Test
+  public void testInvalidSpdxFailsTheBuild() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
+    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( readMavenProject( pom ), "createSPDX" );
+    setVariableValueToObject( mojo, "licenseConcluded", "LicenseRef-NotDeclared" ); // no license text, fails verify
+    try
+    {
+      mojo.execute();
+      fail( "Invalid SPDX document did not fail like it should" );
+    }
+    catch ( MojoExecutionException e )
+    {
+      assertTrue( e.getMessage().startsWith( "The following errors were found in the SPDX file" ) );
+      assertTrue( e.getMessage().contains( "LicenseRef-NotDeclared" ) );
+    }
+  }
+
+  @Test
+  public void testInvalidSpdxOnlyWarnsWhenNotFailing() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
+    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( readMavenProject( pom ), "createSPDX" );
+    setVariableValueToObject( mojo, "licenseConcluded", "LicenseRef-NotDeclared" ); // no license text, would fail verify
+    setVariableValueToObject( mojo, "failOnInvalidSpdx", false );
+    mojo.execute(); // only logs a warning, does not throw
+  }
+
+  @Test
+  public void testDeprecatedLicenseOnlyWarns() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
+    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( readMavenProject( pom ), "createSPDX" );
+    setVariableValueToObject( mojo, "licenseConcluded", "LGPL-2.1" ); // deprecated license ID
+    mojo.execute(); // only logs a warning, does not throw
+  }
+
+  @Test
+  public void testLicenseSetInSourceFile() throws Exception
+  {
+    // "SPDX-License-Identifier: Apache-2.0 OR MIT" is a license set, which license info from files can't hold
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
+    MavenProject project = readMavenProject( pom );
+    project.getCompileSourceRoots().clear();
+    project.getCompileSourceRoots().add( new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/license-set-src" ).getAbsolutePath() );
+    project.getTestCompileSourceRoots().clear();
+    project.getResources().clear();
+    SpdxDocument result = runMojoWithProject( project );
+
+    Set<String> licenses = new HashSet<>();
+    for ( SpdxElement described : result.getDocumentDescribes() )
+    {
+      for ( AnyLicenseInfo license : ( (SpdxPackage) described ).getLicenseInfoFromFiles() )
+      {
+        licenses.add( license.toString() );
+      }
+    }
+    assertTrue( licenses.contains( "Apache-2.0" ) );
+    assertTrue( licenses.contains( "MIT" ) );
+  }
+
   // -- Configure mojo loader
 
   private SpdxDocument runMojoWithPom( File pom ) throws Exception
   {
-    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( readMavenProject( pom ), "createSPDX" );
+    return runMojoWithProject( readMavenProject( pom ) );
+  }
+
+  private SpdxDocument runMojoWithProject( MavenProject project ) throws Exception
+  {
+    CreateSpdxMojo mojo = (CreateSpdxMojo) lookupConfiguredMojo( project, "createSPDX" );
     mojo.execute();
 
     File artifactFile = (File) getVariableValueFromObject( mojo, "spdxFile" );
