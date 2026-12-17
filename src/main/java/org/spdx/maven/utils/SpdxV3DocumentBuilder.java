@@ -513,14 +513,18 @@ public class SpdxV3DocumentBuilder
         {
             fileCollector.collectFiles( sources, baseDir, defaultFileInformation,
                     pathSpecificInformation, projectPackage, RelationshipType.GENERATES, spdxDoc, checksumAlgorithms );
-            Relationship pkgRelationship = projectPackage.createRelationship( projectPackage.getIdPrefix() +
-                            IdGenerator.getIdGenerator().generateId( projectPackage.getId() + "CONTAINS" + RelationshipType.CONTAINS ) )
-                                                .setFrom( projectPackage )
-                                                .setRelationshipType( RelationshipType.CONTAINS )
-                                                .build();
-            for ( SpdxFile file : fileCollector.getFiles() )
+            // A relationship needs at least one "to" element, so only add it when there are files
+            if ( !fileCollector.getFiles().isEmpty() )
             {
-                pkgRelationship.getTos().add( file );
+                Relationship pkgRelationship = projectPackage.createRelationship( projectPackage.getIdPrefix() +
+                                IdGenerator.getIdGenerator().generateId( projectPackage.getId() + "CONTAINS" + RelationshipType.CONTAINS ) )
+                                                    .setFrom( projectPackage )
+                                                    .setRelationshipType( RelationshipType.CONTAINS )
+                                                    .build();
+                for ( SpdxFile file : fileCollector.getFiles() )
+                {
+                    pkgRelationship.getTos().add( file );
+                }
             }
         }
         catch ( SpdxCollectionException|InvalidSPDXAnalysisException e )

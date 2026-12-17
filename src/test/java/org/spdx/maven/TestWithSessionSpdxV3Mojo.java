@@ -5,6 +5,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -140,6 +141,34 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     {
       assertTrue( e.getMessage().startsWith( "No Person or Organization creator is configured" ) );
     }
+  }
+
+  @Test
+  public void testNoSourceFiles() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-v3.xml" );
+    MavenProject project = readMavenProject( pom );
+    project.getCompileSourceRoots().clear();
+    project.getTestCompileSourceRoots().clear();
+    project.getResources().clear();
+    SpdxDocument result = runMojoWithProject( project );
+
+    // no files, so there must be no (empty) CONTAINS relationship
+    List<RelationshipType> relationshipTypes = new ArrayList<>();
+    SpdxModelFactory.getSpdxObjects( result.getModelStore(), result.getCopyManager(), SpdxConstantsV3.CORE_RELATIONSHIP,
+                                     null, result.getIdPrefix() )
+        .forEach( ( element ) -> {
+            try
+            {
+                relationshipTypes.add( ( (Relationship) element ).getRelationshipType() );
+            }
+            catch ( InvalidSPDXAnalysisException e )
+            {
+                throw new RuntimeException( e );
+            }
+        });
+    assertFalse( relationshipTypes.isEmpty() );
+    assertFalse( relationshipTypes.contains( RelationshipType.CONTAINS ) );
   }
 
   // -- Configure mojo loader

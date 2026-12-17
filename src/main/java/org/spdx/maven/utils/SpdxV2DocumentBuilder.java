@@ -38,6 +38,7 @@ import org.spdx.library.model.v2.SpdxVerificationHelper;
 import org.spdx.library.model.v2.enumerations.ReferenceCategory;
 import org.spdx.library.model.v2.enumerations.RelationshipType;
 import org.spdx.library.model.v2.license.AnyLicenseInfo;
+import org.spdx.library.model.v2.license.LicenseSet;
 import org.spdx.library.model.v2.license.SpdxListedLicense;
 import org.spdx.library.referencetype.ListedReferenceTypes;
 import org.spdx.library.model.v2.enumerations.AnnotationType;
@@ -375,7 +376,10 @@ public class SpdxV2DocumentBuilder
             fileCollector.collectFiles( sources, baseDir, defaultFileInformation,
                     pathSpecificInformation, projectPackage, RelationshipType.GENERATES, spdxDoc, checksumAlgorithms );
             projectPackage.getFiles().addAll( fileCollector.getFiles() );
-            projectPackage.getLicenseInfoFromFiles().addAll( fileCollector.getLicenseInfoFromFiles() );
+            for ( AnyLicenseInfo licenseInfoFromFile : fileCollector.getLicenseInfoFromFiles() )
+            {
+                addLicenseInfoFromFile( licenseInfoFromFile );
+            }
         }
         catch ( SpdxCollectionException|InvalidSPDXAnalysisException e )
         {
@@ -394,6 +398,28 @@ public class SpdxV2DocumentBuilder
         catch ( InvalidSPDXAnalysisException e )
         {
             throw new SpdxBuilderException( "Unable to update verification code", e );
+        }
+    }
+
+    /**
+     * Add a license found in the files to the package license information from files, which cannot hold
+     * license sets: for a conjunctive or disjunctive license set, its members are added instead
+     *
+     * @param licenseInfoFromFile license found in the files
+     * @throws InvalidSPDXAnalysisException on errors getting the license set members
+     */
+    private void addLicenseInfoFromFile( AnyLicenseInfo licenseInfoFromFile ) throws InvalidSPDXAnalysisException
+    {
+        if ( licenseInfoFromFile instanceof LicenseSet )
+        {
+            for ( AnyLicenseInfo member : ( (LicenseSet) licenseInfoFromFile ).getMembers() )
+            {
+                addLicenseInfoFromFile( member );
+            }
+        }
+        else
+        {
+            projectPackage.getLicenseInfoFromFiles().add( licenseInfoFromFile );
         }
     }
 
