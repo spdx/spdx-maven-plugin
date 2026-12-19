@@ -208,7 +208,7 @@ public class MavenToSpdxLicenseMapper
      * Map a list of Maven licenses to an SPDX Spec version 2 license.  If no licenses are supplied, SpdxNoAssertion license is
      * returned.  if a single license is supplied, and a URL can be found matching a listed license, the listed license
      * is returned.  if a single license is supplied, and a URL can not be found matching a listed license,
-     * SpdxNoAssertion is returned.  If multiple licenses are supplied, a conjunctive license is returned containing all
+     * SpdxNoAssertion is returned.  If multiple licenses are supplied, a disjunctive license (OR) is returned containing all
      * mapped SPDX licenses or a single SpdxNoAssertionLicense if any of the multiple licenses can not be resolved.
      *
      * @param licenseList list of licenses
@@ -264,7 +264,7 @@ public class MavenToSpdxLicenseMapper
         }
         else
         {
-            return spdxDoc.createConjunctiveLicenseSet( spdxLicenses );
+            return spdxDoc.createDisjunctiveLicenseSet( spdxLicenses );
         }
     }
 
@@ -321,7 +321,7 @@ public class MavenToSpdxLicenseMapper
      * Map a list of Maven licenses to an SPDX Spec version 3 license.  If no licenses are supplied, SpdxNoAssertion license is
      * returned.  if a single license is supplied, and a URL can be found matching a listed license, the listed license
      * is returned.  if a single license is supplied, and a URL can not be found matching a listed license,
-     * SpdxNoAssertion is returned.  If multiple licenses are supplied, a conjunctive license is returned containing all
+     * SpdxNoAssertion is returned.  If multiple licenses are supplied, a disjunctive license (OR) is returned containing all
      * mapped SPDX licenses or a single NoAssertionLicense if any of the multiple licenses can not be resolved.
      *
      * @param licenseList list of Maven licenses
@@ -380,7 +380,7 @@ public class MavenToSpdxLicenseMapper
         }
         else
         {
-            return spdxDoc.createConjunctiveLicenseSet( spdxDoc.getModelStore().getNextId( IdType.Anonymous ) )
+            return spdxDoc.createDisjunctiveLicenseSet( spdxDoc.getModelStore().getNextId( IdType.Anonymous ) )
                             .addAllMember( new HashSet<>( spdxLicenses ) )
                             .build();
         }

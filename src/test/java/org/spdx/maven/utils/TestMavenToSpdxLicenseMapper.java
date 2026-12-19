@@ -159,7 +159,7 @@ public class TestMavenToSpdxLicenseMapper
     }
 
     @Test
-    public void testMavenLicenseListToSpdxLicenseConjunctiveV2() throws LicenseMapperException, InvalidSPDXAnalysisException
+    public void testMavenLicenseListToSpdxLicenseDisjunctiveV2() throws LicenseMapperException, InvalidSPDXAnalysisException
     {
         List<License> licenseList = new ArrayList<>();
         License license = new License();
@@ -170,12 +170,12 @@ public class TestMavenToSpdxLicenseMapper
         licenseList.add( licenseM );
         org.spdx.library.model.v2.license.AnyLicenseInfo result = MavenToSpdxLicenseMapper.getInstance().mavenLicenseListToSpdxV2License(
                 licenseList, spdxDoc );
-        org.spdx.library.model.v2.license.AnyLicenseInfo expected = LicenseInfoFactory.parseSPDXLicenseStringCompatV2(APACHE_SPDX_ID + " AND " + MIT_SPDX_ID );
+        org.spdx.library.model.v2.license.AnyLicenseInfo expected = LicenseInfoFactory.parseSPDXLicenseStringCompatV2(APACHE_SPDX_ID + " OR " + MIT_SPDX_ID );
         assertEquals( expected, result );
     }
     
     @Test
-    public void testMavenLicenseListToSpdxLicenseConjunctiveV3() throws LicenseMapperException, InvalidSPDXAnalysisException
+    public void testMavenLicenseListToSpdxLicenseDisjunctiveV3() throws LicenseMapperException, InvalidSPDXAnalysisException
     {
         List<License> licenseList = new ArrayList<>();
         License license = new License();
@@ -186,7 +186,7 @@ public class TestMavenToSpdxLicenseMapper
         licenseList.add( licenseM );
         org.spdx.library.model.v3_0_1.simplelicensing.AnyLicenseInfo result = MavenToSpdxLicenseMapper.getInstance().mavenLicenseListToSpdxV3License(
                 licenseList, spdxV3Doc );
-        org.spdx.library.model.v3_0_1.simplelicensing.AnyLicenseInfo expected = LicenseInfoFactory.parseSPDXLicenseString( APACHE_SPDX_ID + " AND " + MIT_SPDX_ID );
+        org.spdx.library.model.v3_0_1.simplelicensing.AnyLicenseInfo expected = LicenseInfoFactory.parseSPDXLicenseString( APACHE_SPDX_ID + " OR " + MIT_SPDX_ID );
         assertEquals( expected, result );
     }
 
@@ -283,5 +283,36 @@ public class TestMavenToSpdxLicenseMapper
         license.setName( "GPL-2.0 WITH 389-exception" );
         result = MavenToSpdxLicenseMapper.getInstance().mavenLicenseListToSpdxV3License( licenseList, spdxV3Doc );
         assertTrue( result instanceof org.spdx.library.model.v3_0_1.expandedlicensing.WithAdditionOperator );
+    }
+
+    @Test
+    public void testMultipleMavenLicensesAreAlternativesV2() throws LicenseMapperException, InvalidSPDXAnalysisException {
+        List<License> licenseList = new ArrayList<>();
+        License epl = new License();
+        epl.setName( "EPL-2.0" );
+        licenseList.add( epl );
+        License bsd = new License();
+        bsd.setName( "BSD-3-Clause" );
+        licenseList.add( bsd );
+        AnyLicenseInfo result =
+                MavenToSpdxLicenseMapper.getInstance().mavenLicenseListToSpdxV2License( licenseList, spdxDoc );
+        // Maven treats several <license> entries as a choice, not as all of them applying
+        assertTrue( result instanceof org.spdx.library.model.v2.license.DisjunctiveLicenseSet );
+        assertEquals( 2, ((org.spdx.library.model.v2.license.DisjunctiveLicenseSet)result).getMembers().size() );
+    }
+
+    @Test
+    public void testMultipleMavenLicensesAreAlternativesV3() throws LicenseMapperException, InvalidSPDXAnalysisException {
+        List<License> licenseList = new ArrayList<>();
+        License epl = new License();
+        epl.setName( "EPL-2.0" );
+        licenseList.add( epl );
+        License bsd = new License();
+        bsd.setName( "BSD-3-Clause" );
+        licenseList.add( bsd );
+        org.spdx.library.model.v3_0_1.simplelicensing.AnyLicenseInfo result =
+                MavenToSpdxLicenseMapper.getInstance().mavenLicenseListToSpdxV3License( licenseList, spdxV3Doc );
+        assertTrue( result instanceof org.spdx.library.model.v3_0_1.expandedlicensing.DisjunctiveLicenseSet );
+        assertEquals( 2, ((org.spdx.library.model.v3_0_1.expandedlicensing.DisjunctiveLicenseSet)result).getMembers().size() );
     }
 }
