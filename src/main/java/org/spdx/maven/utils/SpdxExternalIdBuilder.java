@@ -2,6 +2,7 @@ package org.spdx.maven.utils;
 
 import java.util.Collection;
 import java.util.List;
+import org.apache.maven.artifact.Artifact;
 import org.apache.maven.project.MavenProject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,13 +25,33 @@ public class SpdxExternalIdBuilder
     return generatedPurlExternalIdentifier == null ? List.of() : List.of( generatedPurlExternalIdentifier );
   }
   
+  /**
+   * @param spdxDoc SPDX document which will hold the external identifier
+   * @param generatePurls if true, a purl is generated
+   * @param artifact Maven dependency artifact the purl identifies
+   * @return a collection with the generated purl external identifier, or an empty collection
+   */
+  public static Collection<ExternalIdentifier> getDefaultExternalIdentifiers( SpdxDocument spdxDoc,
+                                                                              boolean generatePurls, Artifact artifact )
+  {
+      ExternalIdentifier generatedPurlExternalIdentifier =
+                      generatePurls ? generatePurlExternalIdentifier( spdxDoc,
+                                                                      SpdxExternalRefBuilder.generatePurl( artifact ) ) : null;
+    return generatedPurlExternalIdentifier == null ? List.of() : List.of( generatedPurlExternalIdentifier );
+  }
+
   private static ExternalIdentifier generatePurlExternalIdentifier( SpdxDocument spdxDoc, MavenProject project )
+  {
+    return generatePurlExternalIdentifier( spdxDoc, SpdxExternalRefBuilder.generatePurl( project ) );
+  }
+
+  private static ExternalIdentifier generatePurlExternalIdentifier( SpdxDocument spdxDoc, String purl )
   {
     try
     {
         return spdxDoc.createExternalIdentifier( spdxDoc.getModelStore().getNextId( IdType.Anonymous ) )
                           .setExternalIdentifierType( ExternalIdentifierType.PACKAGE_URL )
-                          .setIdentifier( SpdxExternalRefBuilder.generatePurl( project ) )
+                          .setIdentifier( purl )
                           .build();
     }
     catch ( InvalidSPDXAnalysisException e )

@@ -25,6 +25,7 @@ import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Contributor;
 import org.apache.maven.model.License;
+import org.apache.maven.model.building.ModelBuildingRequest;
 import org.apache.maven.project.DefaultProjectBuildingRequest;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -411,6 +412,9 @@ public class SpdxV3DependencyBuilder
         {
             ProjectBuildingRequest request = new DefaultProjectBuildingRequest( session.getProjectBuildingRequest() );
             request.setProcessPlugins( false );
+            // read dependency POMs as leniently as Maven does when it resolves dependencies,
+            // so a POM with a stray element (e.g. distributionManagement.status) is not rejected
+            request.setValidationLevel( ModelBuildingRequest.VALIDATION_LEVEL_MINIMAL );
             request.setRemoteRepositories( mavenProject.getRemoteArtifactRepositories() );
             for ( ArtifactRepository ar : request.getRemoteRepositories() ) {
                 LOG.debug( "request Remote repository ID: {}", ar.getId() );
@@ -450,7 +454,7 @@ public class SpdxV3DependencyBuilder
                         .setPackageVersion( artifact.getBaseVersion() )
                         .addAllExternalIdentifier( SpdxExternalIdBuilder
                                                    .getDefaultExternalIdentifiers( spdxDoc, generatePurls, 
-                                                                                     mavenProject ) )
+                                                                                     artifact ) )
                         .build();
         spdxDoc.createRelationship( spdxDoc.getIdPrefix() + 
                                     IdGenerator.getIdGenerator().generateId( pkg.getId() + "NOASSERTION" + RelationshipType.HAS_DECLARED_LICENSE ) )
