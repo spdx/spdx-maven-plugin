@@ -14,6 +14,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -43,6 +44,7 @@ public abstract class AbstractDependencyBuilder
     protected boolean useArtifactID;
     protected boolean includeTransitiveDependencies;
     private final HashSet<String> usedDependencies = new HashSet<>();
+    private ArtifactFilter artifactFilter;
     DateFormat format = new SimpleDateFormat( SpdxConstantsCompatV2.SPDX_DATE_FORMAT );
 
     /**
@@ -81,6 +83,16 @@ public abstract class AbstractDependencyBuilder
 
         for ( DependencyNode childNode : children )
         {
+            if ( Objects.nonNull( artifactFilter ) && !artifactFilter.include( childNode.getArtifact() ) )
+            {
+                // Maven can place an included dependency under an excluded one, e.g. a compile
+                // dependency that was first reached through a test dependency
+                if ( includeTransitiveDependencies )
+                {
+                    addMavenDependencies( mavenProjectBuilder, session, mavenProject, childNode, pkg );
+                }
+                continue;
+            }
             name = String.format( "%s:%s:%s", childNode.getArtifact().getGroupId(),
                     childNode.getArtifact().getArtifactId(), childNode.getArtifact().getVersion() );
             //To keep the repetition-check at O(1)
@@ -95,6 +107,14 @@ public abstract class AbstractDependencyBuilder
         }
     }
     
+    /**
+     * @param artifactFilter filter for the dependencies to include, or null to include all dependencies
+     */
+    public void setArtifactFilter( @Nullable ArtifactFilter artifactFilter )
+    {
+        this.artifactFilter = artifactFilter;
+    }
+
     abstract void addMavenDependency( CoreModelObject parentPackage, DependencyNode dependencyNode, 
                                        ProjectBuilder mavenProjectBuilder,
                                        MavenSession session, MavenProject mavenProject )

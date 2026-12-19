@@ -193,6 +193,41 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
     assertTrue( licenses.contains( "MIT" ) );
   }
 
+  @Test
+  public void testCompileDependencyUnderExcludedTestScope() throws Exception
+  {
+    // hamcrest-core is a compile dependency through hamcrest-library, but Maven places it under the test-scoped junit
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-test-subtree.xml" );
+    SpdxDocument result = runMojoWithPom( pom );
+
+    Set<String> packages = new HashSet<>();
+    Set<String> relationships = new HashSet<>();
+    SpdxModelFactory.getSpdxObjects( result.getModelStore(), result.getCopyManager(), SpdxConstantsCompatV2.CLASS_SPDX_PACKAGE, null, result.getIdPrefix() )
+        .forEach( ( element ) -> {
+          SpdxPackage pkg = (SpdxPackage) element;
+          try
+          {
+            packages.add( pkg.getName().get() );
+
+            for ( Relationship rel : pkg.getRelationships() )
+            {
+              relationships.add( pkg.getName().get() + "->" + rel.getRelatedSpdxElement().get().getName().get() );
+            }
+          }
+          catch ( InvalidSPDXAnalysisException e )
+          {
+            throw new RuntimeException( e );
+          }
+        });
+
+    assertFalse( packages.contains( "junit" ) || packages.contains( "junit:junit" ) );
+    assertTrue( packages.contains( "hamcrest-library" ) || packages.contains( "org.hamcrest:hamcrest-library" ) );
+    assertTrue( packages.contains( "hamcrest-core" ) || packages.contains( "org.hamcrest:hamcrest-core" ) );
+    // hamcrest-core is attached to the project, the nearest included parent
+    assertTrue( relationships.contains( "org.spdx:spdx-maven-plugin-test->hamcrest-core" )
+        || relationships.contains( "org.spdx:spdx-maven-plugin-test->org.hamcrest:hamcrest-core" ) );
+  }
+
   // -- Configure mojo loader
 
   private SpdxDocument runMojoWithPom( File pom ) throws Exception

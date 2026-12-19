@@ -791,8 +791,9 @@ public class CreateSpdxMojo extends AbstractMojo
         {
             ProjectBuildingRequest request = new DefaultProjectBuildingRequest( session.getProjectBuildingRequest() );
             request.setProject( mavenProject );
-            ArtifactFilter artifactFilter = getArtifactFilter();
-            DependencyNode parentNode = dependencyGraphBuilder.buildDependencyGraph( request, artifactFilter );
+            // Build the full graph and filter while walking it, so that dependencies under an excluded node are kept
+            dependencyBuilder.setArtifactFilter( getArtifactFilter() );
+            DependencyNode parentNode = dependencyGraphBuilder.buildDependencyGraph( request, null );
 
             dependencyBuilder.addMavenDependencies( mavenProjectBuilder, session, mavenProject, parentNode, builder.getProjectPackage() );
         }
