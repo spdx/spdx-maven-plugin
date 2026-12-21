@@ -167,6 +167,9 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Make an external document reference ID valid by replacing any invalid characters with dashes</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setArtifactFilter(org.apache.maven.artifact.resolver.filter.ArtifactFilter)" class="member-name-link">setArtifactFilter</a><wbr>(org.apache.maven.artifact.resolver.filter.ArtifactFilter&nbsp;artifactFilter)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -267,6 +270,17 @@ org.spdx.core.InvalidSPDXAnalysisException</span></div>
 <dt>Throws:</dt>
 <dd><code>org.spdx.core.InvalidSPDXAnalysisException</code> - on errors generating SPDX</dd>
 <dd><code><a href="LicenseMapperException.html" title="class in org.spdx.maven.utils">LicenseMapperException</a></code> - on errors mapping licenses or creating custom licenses</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="setArtifactFilter(org.apache.maven.artifact.resolver.filter.ArtifactFilter)">
+<h3>setArtifactFilter</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setArtifactFilter</span><wbr><span class="parameters">(@Nullable
+ org.apache.maven.artifact.resolver.filter.ArtifactFilter&nbsp;artifactFilter)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>artifactFilter</code> - filter for the dependencies to include, or null to include all dependencies</dd>
 </dl>
 </section>
 </li>
