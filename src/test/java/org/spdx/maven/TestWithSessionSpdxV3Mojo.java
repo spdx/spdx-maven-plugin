@@ -225,15 +225,10 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     DefaultServiceLocator locator = MavenRepositorySystemUtils.newServiceLocator();
     RepositorySystem repositorySystem = locator.getService( RepositorySystem.class );
 
-    LocalRepository localRepo = null;
-    try
-    {
-      localRepo = new LocalRepository( Files.createTempDirectory("tmpDirPrefix").toFile() );
-    }
-    catch (IOException e)
-    {
-      throw new RuntimeException(e);
-    }
+    // Reuse the build's local repository (set by Surefire), so that the tests do not download their dependencies again.
+    // The "simple" type accepts any artifact in it, whichever remote repository or Maven version it came from.
+    LocalRepository localRepo = new LocalRepository( new File( System.getProperty( "localRepository",
+        System.getProperty( "user.home" ) + "/.m2/repository" ) ), "simple" );
 
     DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
     LocalRepositoryManager lrm = repositorySystem.newLocalRepositoryManager( session, localRepo );
