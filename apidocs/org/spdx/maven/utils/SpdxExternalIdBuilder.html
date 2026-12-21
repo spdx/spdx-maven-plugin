@@ -107,10 +107,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v3_0_1.core.ExternalIdentifier&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefaultExternalIdentifiers(org.spdx.library.model.v3_0_1.core.SpdxDocument,boolean,org.apache.maven.project.MavenProject)" class="member-name-link">getDefaultExternalIdentifiers</a><wbr>(org.spdx.library.model.v3_0_1.core.SpdxDocument&nbsp;spdxDoc,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefaultExternalIdentifiers(org.spdx.library.model.v3_0_1.core.SpdxDocument,boolean,org.apache.maven.artifact.Artifact)" class="member-name-link">getDefaultExternalIdentifiers</a><wbr>(org.spdx.library.model.v3_0_1.core.SpdxDocument&nbsp;spdxDoc,
+ boolean&nbsp;generatePurls,
+ org.apache.maven.artifact.Artifact&nbsp;artifact)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v3_0_1.core.ExternalIdentifier&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefaultExternalIdentifiers(org.spdx.library.model.v3_0_1.core.SpdxDocument,boolean,org.apache.maven.project.MavenProject)" class="member-name-link">getDefaultExternalIdentifiers</a><wbr>(org.spdx.library.model.v3_0_1.core.SpdxDocument&nbsp;spdxDoc,
  boolean&nbsp;generatePurls,
  org.apache.maven.project.MavenProject&nbsp;project)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -148,6 +153,22 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v3_0_1.core.ExternalIdentifier&gt;</span>&nbsp;<span class="element-name">getDefaultExternalIdentifiers</span><wbr><span class="parameters">(org.spdx.library.model.v3_0_1.core.SpdxDocument&nbsp;spdxDoc,
  boolean&nbsp;generatePurls,
  org.apache.maven.project.MavenProject&nbsp;project)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="getDefaultExternalIdentifiers(org.spdx.library.model.v3_0_1.core.SpdxDocument,boolean,org.apache.maven.artifact.Artifact)">
+<h3>getDefaultExternalIdentifiers</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v3_0_1.core.ExternalIdentifier&gt;</span>&nbsp;<span class="element-name">getDefaultExternalIdentifiers</span><wbr><span class="parameters">(org.spdx.library.model.v3_0_1.core.SpdxDocument&nbsp;spdxDoc,
+ boolean&nbsp;generatePurls,
+ org.apache.maven.artifact.Artifact&nbsp;artifact)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>spdxDoc</code> - SPDX document which will hold the external identifier</dd>
+<dd><code>generatePurls</code> - if true, a purl is generated</dd>
+<dd><code>artifact</code> - Maven dependency artifact the purl identifies</dd>
+<dt>Returns:</dt>
+<dd>a collection with the generated purl external identifier, or an empty collection</dd>
+</dl>
 </section>
 </li>
 </ul>

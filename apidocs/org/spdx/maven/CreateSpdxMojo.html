@@ -143,28 +143,33 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color"><code><a href="#dependencyGraphBuilder" class="member-name-link">dependencyGraphBuilder</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#generatePurls" class="member-name-link">generatePurls</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#failOnInvalidSpdx" class="member-name-link">failOnInvalidSpdx</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">If true, the goal fails when the generated SPDX document does not pass verification.</div>
+</div>
+<div class="col-first even-row-color"><code>protected boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#generatePurls" class="member-name-link">generatePurls</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">If true, adds an external reference to every package with category "PACKAGE-MANAGER", type "purl"
  and locator "pkg:maven/${project.groupId}/${project.artifactId}@${project.version}".</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#INCLUDE_ALL" class="member-name-link">INCLUDE_ALL</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#includeTransitiveDependencies" class="member-name-link">includeTransitiveDependencies</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">If true, all transitive dependencies will be included in the SPDX document.</div>
-</div>
-<div class="col-first even-row-color"><code>protected org.apache.maven.project.ProjectBuilder</code></div>
-<div class="col-second even-row-color"><code><a href="#mavenProjectBuilder" class="member-name-link">mavenProjectBuilder</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected org.apache.maven.execution.MavenSession</code></div>
-<div class="col-second odd-row-color"><code><a href="#session" class="member-name-link">session</a></code></div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#INCLUDE_ALL" class="member-name-link">INCLUDE_ALL</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected boolean</code></div>
-<div class="col-second even-row-color"><code><a href="#useArtifactID" class="member-name-link">useArtifactID</a></code></div>
+<div class="col-second even-row-color"><code><a href="#includeTransitiveDependencies" class="member-name-link">includeTransitiveDependencies</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">If true, all transitive dependencies will be included in the SPDX document.</div>
+</div>
+<div class="col-first odd-row-color"><code>protected org.apache.maven.project.ProjectBuilder</code></div>
+<div class="col-second odd-row-color"><code><a href="#mavenProjectBuilder" class="member-name-link">mavenProjectBuilder</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected org.apache.maven.execution.MavenSession</code></div>
+<div class="col-second even-row-color"><code><a href="#session" class="member-name-link">session</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#useArtifactID" class="member-name-link">useArtifactID</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">If true, use ${project.groupId}:${artifactId} as the SPDX package name.</div>
 </div>
 </div>
@@ -327,6 +332,22 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">generatePurls</span></div>
 <div class="block">If true, adds an external reference to every package with category "PACKAGE-MANAGER", type "purl"
  and locator "pkg:maven/${project.groupId}/${project.artifactId}@${project.version}".</div>
+</section>
+</li>
+<li>
+<section class="detail" id="failOnInvalidSpdx">
+<h3>failOnInvalidSpdx</h3>
+<div class="member-signature"><span class="annotations">@Parameter(property="spdx.failOnInvalidSpdx",
+           defaultValue="true")
+</span><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">failOnInvalidSpdx</span></div>
+<div class="block">If true, the goal fails when the generated SPDX document does not pass verification.
+ If false, the verification errors are only logged as a warning.
+ Deprecated license IDs reported by the SPDX 2 verification are only logged as a warning in both cases.
+ This does not change the check for a missing SPDX 3 creator, which always fails the goal.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>1.0.5</dd>
+</dl>
 </section>
 </li>
 </ul>

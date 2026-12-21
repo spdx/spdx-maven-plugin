@@ -107,7 +107,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#generatePurl(org.apache.maven.project.MavenProject)" class="member-name-link">generatePurl</a><wbr>(org.apache.maven.project.MavenProject&nbsp;project)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#generatePurl(org.apache.maven.artifact.Artifact)" class="member-name-link">generatePurl</a><wbr>(org.apache.maven.artifact.Artifact&nbsp;artifact)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#generatePurl(org.apache.maven.project.MavenProject)" class="member-name-link">generatePurl</a><wbr>(org.apache.maven.project.MavenProject&nbsp;project)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v2.ExternalRef&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefaultExternalRefs(org.spdx.library.model.v2.SpdxDocument,boolean,org.apache.maven.artifact.Artifact)" class="member-name-link">getDefaultExternalRefs</a><wbr>(org.spdx.library.model.v2.SpdxDocument&nbsp;spdxDoc,
+ boolean&nbsp;generatePurls,
+ org.apache.maven.artifact.Artifact&nbsp;artifact)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v2.ExternalRef&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefaultExternalRefs(org.spdx.library.model.v2.SpdxDocument,boolean,org.apache.maven.project.MavenProject)" class="member-name-link">getDefaultExternalRefs</a><wbr>(org.spdx.library.model.v2.SpdxDocument&nbsp;spdxDoc,
@@ -154,9 +162,37 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="getDefaultExternalRefs(org.spdx.library.model.v2.SpdxDocument,boolean,org.apache.maven.artifact.Artifact)">
+<h3>getDefaultExternalRefs</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;org.spdx.library.model.v2.ExternalRef&gt;</span>&nbsp;<span class="element-name">getDefaultExternalRefs</span><wbr><span class="parameters">(org.spdx.library.model.v2.SpdxDocument&nbsp;spdxDoc,
+ boolean&nbsp;generatePurls,
+ org.apache.maven.artifact.Artifact&nbsp;artifact)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>spdxDoc</code> - SPDX document which will hold the external reference</dd>
+<dd><code>generatePurls</code> - if true, a purl is generated</dd>
+<dd><code>artifact</code> - Maven dependency artifact the purl identifies</dd>
+<dt>Returns:</dt>
+<dd>a collection with the generated purl external reference, or an empty collection</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="generatePurl(org.apache.maven.project.MavenProject)">
 <h3>generatePurl</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">generatePurl</span><wbr><span class="parameters">(org.apache.maven.project.MavenProject&nbsp;project)</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="generatePurl(org.apache.maven.artifact.Artifact)">
+<h3>generatePurl</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">generatePurl</span><wbr><span class="parameters">(org.apache.maven.artifact.Artifact&nbsp;artifact)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>artifact</code> - Maven dependency artifact</dd>
+<dt>Returns:</dt>
+<dd>the purl of the artifact itself, not of the project that depends on it</dd>
+</dl>
 </section>
 </li>
 </ul>
