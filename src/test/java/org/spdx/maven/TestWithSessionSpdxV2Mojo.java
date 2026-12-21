@@ -196,7 +196,8 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
   @Test
   public void testCompileDependencyUnderExcludedTestScope() throws Exception
   {
-    // hamcrest-core is a compile dependency through hamcrest-library, but Maven places it under the test-scoped junit
+    // maven-resolver-api is a compile dependency through maven-resolver-util, but Maven places it under the test-scoped
+    // maven-resolver-spi
     File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-test-subtree.xml" );
     SpdxDocument result = runMojoWithPom( pom );
 
@@ -220,12 +221,12 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
           }
         });
 
-    assertFalse( packages.contains( "junit" ) || packages.contains( "junit:junit" ) );
-    assertTrue( packages.contains( "hamcrest-library" ) || packages.contains( "org.hamcrest:hamcrest-library" ) );
-    assertTrue( packages.contains( "hamcrest-core" ) || packages.contains( "org.hamcrest:hamcrest-core" ) );
-    // hamcrest-core is attached to the project, the nearest included parent
-    assertTrue( relationships.contains( "org.spdx:spdx-maven-plugin-test->hamcrest-core" )
-        || relationships.contains( "org.spdx:spdx-maven-plugin-test->org.hamcrest:hamcrest-core" ) );
+    assertFalse( packages.contains( "maven-resolver-spi" ) || packages.contains( "org.apache.maven.resolver:maven-resolver-spi" ) );
+    assertTrue( packages.contains( "maven-resolver-util" ) || packages.contains( "org.apache.maven.resolver:maven-resolver-util" ) );
+    assertTrue( packages.contains( "maven-resolver-api" ) || packages.contains( "org.apache.maven.resolver:maven-resolver-api" ) );
+    // maven-resolver-api is attached to the project, the nearest included parent
+    assertTrue( relationships.contains( "org.spdx:spdx-maven-plugin-test->maven-resolver-api" )
+        || relationships.contains( "org.spdx:spdx-maven-plugin-test->org.apache.maven.resolver:maven-resolver-api" ) );
   }
 
   // -- Configure mojo loader
@@ -280,15 +281,10 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
     DefaultServiceLocator locator = MavenRepositorySystemUtils.newServiceLocator();
     RepositorySystem repositorySystem = locator.getService( RepositorySystem.class );
 
-    LocalRepository localRepo = null;
-    try
-    {
-      localRepo = new LocalRepository( Files.createTempDirectory("tmpDirPrefix").toFile() );
-    }
-    catch (IOException e)
-    {
-      throw new RuntimeException(e);
-    }
+    // Reuse the build's local repository (set by Surefire), so that the tests do not download their dependencies again.
+    // The "simple" type accepts any artifact in it, whichever remote repository or Maven version it came from.
+    LocalRepository localRepo = new LocalRepository( new File( System.getProperty( "localRepository",
+        System.getProperty( "user.home" ) + "/.m2/repository" ) ), "simple" );
 
     DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
     LocalRepositoryManager lrm = repositorySystem.newLocalRepositoryManager( session, localRepo );
