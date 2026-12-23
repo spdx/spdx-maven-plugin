@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import org.apache.maven.execution.DefaultMavenExecutionResult;
 import org.apache.maven.execution.MavenExecutionRequest;
 import org.apache.maven.execution.MavenExecutionResult;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
@@ -43,6 +45,9 @@ import org.spdx.library.SpdxModelFactory;
 import org.spdx.library.model.v3_0_1.SpdxConstantsV3;
 import org.spdx.library.model.v3_0_1.core.Agent;
 import org.spdx.library.model.v3_0_1.core.Element;
+import org.spdx.library.model.v3_0_1.core.ExternalIdentifier;
+import org.spdx.library.model.v3_0_1.core.LifecycleScopeType;
+import org.spdx.library.model.v3_0_1.core.LifecycleScopedRelationship;
 import org.spdx.library.model.v3_0_1.core.Organization;
 import org.spdx.library.model.v3_0_1.core.Relationship;
 import org.spdx.library.model.v3_0_1.core.RelationshipType;
@@ -112,6 +117,50 @@ public class TestWithSessionSpdxV3Mojo extends AbstractMojoTestCase
     assertTrue( packages.contains( "junit" ) );
     assertTrue( relationships.contains( "org.spdx:spdx-maven-plugin-test->junit" ) );
     assertTrue( relationships.contains( "junit->hamcrest-core" ) || relationships.contains( "junit->org.hamcrest:hamcrest-core" ) );
+  }
+
+  @Test
+  public void testBuildPlugins() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies-v3.xml" );
+    MavenProject project = readMavenProject( pom );
+    SpdxDocument result = runMojoWithProject( project );
+
+    List<String> buildTools = new ArrayList<>();
+    SpdxModelFactory.getSpdxObjects( result.getModelStore(), result.getCopyManager(), SpdxConstantsV3.CORE_LIFECYCLE_SCOPED_RELATIONSHIP,
+                                     null, result.getIdPrefix() )
+        .forEach( ( element ) -> {
+            try
+            {
+                LifecycleScopedRelationship rel = (LifecycleScopedRelationship) element;
+                if ( rel.getRelationshipType() == RelationshipType.USES_TOOL )
+                {
+                    assertEquals( "org.spdx:spdx-maven-plugin-test", rel.getFrom().getName().get() );
+                    assertEquals( LifecycleScopeType.BUILD, rel.getScope().get() );
+                    for ( Element to : rel.getTos() )
+                    {
+                        for ( ExternalIdentifier purl : to.getExternalIdentifiers() )
+                        {
+                            buildTools.add( purl.getIdentifier() );
+                        }
+                    }
+                }
+            }
+            catch ( InvalidSPDXAnalysisException e )
+            {
+                throw new RuntimeException( e );
+            }
+        });
+
+    List<String> plugins = new ArrayList<>();
+    for ( Plugin plugin : project.getBuildPlugins() )
+    {
+      plugins.add( "pkg:maven/" + plugin.getGroupId() + "/" + plugin.getArtifactId() + "@" + plugin.getVersion() );
+    }
+    assertTrue( plugins.stream().anyMatch( purl -> purl.contains( "/maven-compiler-plugin@" ) ) );
+    Collections.sort( plugins );
+    Collections.sort( buildTools );
+    assertEquals( plugins, buildTools );
   }
 
   @Test

@@ -42,6 +42,7 @@ public class AggregateSpdxMojo extends CreateSpdxMojo {
                     request.setProject( project );
                     DependencyNode parentNode = dependencyGraphBuilder.buildDependencyGraph( request, null );
                     dependencyBuilder.addMavenDependencies( mavenProjectBuilder, session, project, parentNode, builder.getProjectPackage() );
+                    dependencyBuilder.addBuildPlugins( mavenProjectBuilder, session, project, builder.getProjectPackage() );
                 }
             }
         }
