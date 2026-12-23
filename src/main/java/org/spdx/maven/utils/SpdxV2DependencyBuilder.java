@@ -190,7 +190,7 @@ public class SpdxV2DependencyBuilder
          }
 
          SpdxElement dependencyPackage = createSpdxPackage( dependency, mavenProjectBuilder, session, 
-                                                            mavenProject, useArtifactID );
+                                                            mavenProject.getRemoteArtifactRepositories(), useArtifactID );
 
          if ( relType.toString().endsWith( "_OF" ) )
          {
@@ -218,6 +218,18 @@ public class SpdxV2DependencyBuilder
              addMavenDependencies( mavenProjectBuilder, session, mavenProject, dependencyNode, dependencyPackage );
          }
      }
+
+    @Override
+    protected void addBuildPlugin( CoreModelObject builtPackage, Artifact plugin, ProjectBuilder mavenProjectBuilder,
+                                   MavenSession session, MavenProject mavenProject )
+         throws LicenseMapperException, InvalidSPDXAnalysisException
+    {
+        SpdxElement pluginPackage = createSpdxPackage( plugin, mavenProjectBuilder, session,
+                                                       mavenProject.getPluginArtifactRepositories(), useArtifactID );
+        pluginPackage.addRelationship( spdxDoc.createRelationship( (SpdxPackage) builtPackage, RelationshipType.BUILD_TOOL_OF,
+                "Relationship created based on Maven POM information" ) );
+        LOG.debug( "Added relationship of type {} for {}", RelationshipType.BUILD_TOOL_OF, pluginPackage.getName() );
+    }
     
     /**
      * Translate the scope to the SPDX relationship type
@@ -352,7 +364,7 @@ public class SpdxV2DependencyBuilder
      * @param artifact Maven dependency artifact
      * @param mavenProjectBuilder project builder for the repo containing the POM file
      * @param session Maven session for building the project
-     * @param mavenProject Maven project
+     * @param remoteRepositories remote repositories for the POM file of the artifact
      * @param useArtifactID If true, use ${project.groupId}:${artifactId} as the SPDX package name, otherwise, ${project.name} will be used
      * @return SPDX Package build from the MavenProject metadata
      * @throws InvalidSPDXAnalysisException on errors generating SPDX
@@ -360,7 +372,7 @@ public class SpdxV2DependencyBuilder
      */
     private SpdxElement createSpdxPackage( Artifact artifact, 
                                            ProjectBuilder mavenProjectBuilder, MavenSession session,
-                                           MavenProject mavenProject, boolean useArtifactID ) throws LicenseMapperException, InvalidSPDXAnalysisException
+                                           List<ArtifactRepository> remoteRepositories, boolean useArtifactID ) throws LicenseMapperException, InvalidSPDXAnalysisException
     {
         LOG.debug( "Creating SPDX package for artifact {}", artifact.getArtifactId() );
         if ( artifact.getFile() == null )
@@ -429,12 +441,9 @@ public class SpdxV2DependencyBuilder
             // read dependency POMs as leniently as Maven does when it resolves dependencies,
             // so a POM with a stray element (e.g. distributionManagement.status) is not rejected
             request.setValidationLevel( ModelBuildingRequest.VALIDATION_LEVEL_MINIMAL );
-            request.setRemoteRepositories( mavenProject.getRemoteArtifactRepositories() );
+            request.setRemoteRepositories( remoteRepositories );
             for ( ArtifactRepository ar : request.getRemoteRepositories() ) {
                 LOG.debug( "request Remote repository ID: {}", ar.getId() );
-            }
-            for ( ArtifactRepository ar : mavenProject.getRemoteArtifactRepositories() ) {
-                LOG.debug( "Project Remote repository ID: {}", ar.getId() );
             }
             ProjectBuildingResult build = mavenProjectBuilder.build( artifact, request );
             MavenProject depProject = build.getProject();
