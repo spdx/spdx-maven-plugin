@@ -132,8 +132,10 @@ public class SpdxV3DependencyBuilder
                                    MavenSession session, MavenProject mavenProject )
          throws LicenseMapperException, InvalidSPDXAnalysisException
     {
-        Element pluginPackage = createSpdxPackage( plugin, mavenProjectBuilder, session,
-                                                   mavenProject.getPluginArtifactRepositories(), useArtifactID );
+        Element pluginPackage = plugin.getVersion() == null
+                ? createMinimalSpdxPackage( plugin, plugin.getGroupId() + ":" + plugin.getArtifactId(),
+                        "This package was created for a Maven build plugin.  Its version isn't known, so there is no SPDX or license information." )
+                : createSpdxPackage( plugin, mavenProjectBuilder, session, mavenProject.getPluginArtifactRepositories(), useArtifactID );
         spdxDoc.createLifecycleScopedRelationship( spdxDoc.getIdPrefix() +
                 IdGenerator.getIdGenerator().generateId( pluginPackage.getId() + builtPackage.getId() + RelationshipType.USES_TOOL ) )
                   .setRelationshipType( RelationshipType.USES_TOOL )
@@ -460,12 +462,25 @@ public class SpdxV3DependencyBuilder
         }
         LOG.warn( "Error creating SPDX package for dependency artifact ID {}.  A minimal SPDX package will be created.", artifact.getArtifactId() );
         // Create a minimal SPDX package from dependency
-        // Name will be the artifact ID
         LOG.debug( "Dependency {}Using only artifact information to create dependent package", artifact.getArtifactId() );
+        return createMinimalSpdxPackage( artifact, artifact.getArtifactId(),
+                "This package was created for a Maven dependency.  No SPDX or license information could be found in the Maven POM file." );
+    }
+
+    /**
+     * Create an SPDX package with only the information from the artifact itself
+     * @param artifact Maven artifact
+     * @param name name for the package
+     * @param comment comment for the package
+     * @return SPDX Package without any information from a POM file
+     * @throws InvalidSPDXAnalysisException on errors generating SPDX
+     */
+    private Element createMinimalSpdxPackage( Artifact artifact, String name, String comment ) throws InvalidSPDXAnalysisException
+    {
         SpdxPackage pkg = spdxDoc.createSpdxPackage( spdxDoc.getIdPrefix() +
                         IdGenerator.getIdGenerator().generateId( artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() ) )
-                        .setName( artifact.getArtifactId() )
-                        .setComment( "This package was created for a Maven dependency.  No SPDX or license information could be found in the Maven POM file." )
+                        .setName( name )
+                        .setComment( comment )
                         .setPackageVersion( artifact.getBaseVersion() )
                         .addAllExternalIdentifier( SpdxExternalIdBuilder
                                                    .getDefaultExternalIdentifiers( spdxDoc, generatePurls, 
