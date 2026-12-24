@@ -239,6 +239,10 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
   {
     File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
     MavenProject project = readMavenProject( pom );
+    Plugin withoutVersion = new Plugin();
+    withoutVersion.setGroupId( "org.spdx" );
+    withoutVersion.setArtifactId( "plugin-without-version" );
+    project.getBuild().addPlugin( withoutVersion );
     SpdxDocument result = runMojoWithProject( project );
 
     List<String> buildTools = new ArrayList<>();
@@ -252,6 +256,7 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
               if ( rel.getRelationshipType() == RelationshipType.BUILD_TOOL_OF )
               {
                 assertEquals( "org.spdx:spdx-maven-plugin-test", rel.getRelatedSpdxElement().get().getName().get() );
+                assertEquals( !"org.spdx:plugin-without-version".equals( pkg.getName().get() ), pkg.getVersionInfo().isPresent() );
                 for ( ExternalRef purl : pkg.getExternalRefs() )
                 {
                   buildTools.add( purl.getReferenceLocator() );
@@ -268,8 +273,9 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
     List<String> plugins = new ArrayList<>();
     for ( Plugin plugin : project.getBuildPlugins() )
     {
-      plugins.add( "pkg:maven/" + plugin.getGroupId() + "/" + plugin.getArtifactId() + "@" + plugin.getVersion() );
+      plugins.add( "pkg:maven/" + plugin.getGroupId() + "/" + plugin.getArtifactId() + ( plugin.getVersion() == null ? "" : "@" + plugin.getVersion() ) );
     }
+    assertTrue( plugins.contains( "pkg:maven/org.spdx/plugin-without-version" ) );
     assertTrue( plugins.stream().anyMatch( purl -> purl.contains( "/maven-compiler-plugin@" ) ) );
     Collections.sort( plugins );
     Collections.sort( buildTools );
