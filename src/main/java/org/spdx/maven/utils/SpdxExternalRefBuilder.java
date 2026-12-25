@@ -78,7 +78,7 @@ public class SpdxExternalRefBuilder
   {
     return "pkg:maven/" + groupId + "/"
         + URLEncoder.encode( artifactId, StandardCharsets.UTF_8 )
-        + "@" + version;
+        + ( version == null ? "" : "@" + version );
   }
 
 }

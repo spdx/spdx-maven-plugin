@@ -5,6 +5,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +19,7 @@ import org.apache.maven.execution.DefaultMavenExecutionResult;
 import org.apache.maven.execution.MavenExecutionRequest;
 import org.apache.maven.execution.MavenExecutionResult;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.apache.maven.project.MavenProject;
@@ -39,11 +42,13 @@ import org.spdx.jacksonstore.MultiFormatStore;
 import org.spdx.jacksonstore.MultiFormatStore.Format;
 import org.spdx.library.ModelCopyManager;
 import org.spdx.library.SpdxModelFactory;
+import org.spdx.library.model.v2.ExternalRef;
 import org.spdx.library.model.v2.Relationship;
 import org.spdx.library.model.v2.SpdxConstantsCompatV2;
 import org.spdx.library.model.v2.SpdxDocument;
 import org.spdx.library.model.v2.SpdxElement;
 import org.spdx.library.model.v2.SpdxPackage;
+import org.spdx.library.model.v2.enumerations.RelationshipType;
 import org.spdx.library.model.v2.license.AnyLicenseInfo;
 import org.spdx.spdxRdfStore.RdfStore;
 import org.spdx.storage.ISerializableModelStore;
@@ -227,6 +232,54 @@ public class TestWithSessionSpdxV2Mojo extends AbstractMojoTestCase
     // maven-resolver-api is attached to the project, the nearest included parent
     assertTrue( relationships.contains( "org.spdx:spdx-maven-plugin-test->maven-resolver-api" )
         || relationships.contains( "org.spdx:spdx-maven-plugin-test->org.apache.maven.resolver:maven-resolver-api" ) );
+  }
+
+  @Test
+  public void testBuildPlugins() throws Exception
+  {
+    File pom = new File( getBasedir(), UNIT_TEST_RESOURCE_DIR + "/json-pom-dependencies.xml" );
+    MavenProject project = readMavenProject( pom );
+    Plugin withoutVersion = new Plugin();
+    withoutVersion.setGroupId( "org.spdx" );
+    withoutVersion.setArtifactId( "plugin-without-version" );
+    project.getBuild().addPlugin( withoutVersion );
+    SpdxDocument result = runMojoWithProject( project );
+
+    List<String> buildTools = new ArrayList<>();
+    SpdxModelFactory.getSpdxObjects( result.getModelStore(), result.getCopyManager(), SpdxConstantsCompatV2.CLASS_SPDX_PACKAGE, null, result.getIdPrefix() )
+        .forEach( ( element ) -> {
+          SpdxPackage pkg = (SpdxPackage) element;
+          try
+          {
+            for ( Relationship rel : pkg.getRelationships() )
+            {
+              if ( rel.getRelationshipType() == RelationshipType.BUILD_TOOL_OF )
+              {
+                assertEquals( "org.spdx:spdx-maven-plugin-test", rel.getRelatedSpdxElement().get().getName().get() );
+                assertEquals( !"org.spdx:plugin-without-version".equals( pkg.getName().get() ), pkg.getVersionInfo().isPresent() );
+                for ( ExternalRef purl : pkg.getExternalRefs() )
+                {
+                  buildTools.add( purl.getReferenceLocator() );
+                }
+              }
+            }
+          }
+          catch ( InvalidSPDXAnalysisException e )
+          {
+            throw new RuntimeException( e );
+          }
+        });
+
+    List<String> plugins = new ArrayList<>();
+    for ( Plugin plugin : project.getBuildPlugins() )
+    {
+      plugins.add( "pkg:maven/" + plugin.getGroupId() + "/" + plugin.getArtifactId() + ( plugin.getVersion() == null ? "" : "@" + plugin.getVersion() ) );
+    }
+    assertTrue( plugins.contains( "pkg:maven/org.spdx/plugin-without-version" ) );
+    assertTrue( plugins.stream().anyMatch( purl -> purl.contains( "/maven-compiler-plugin@" ) ) );
+    Collections.sort( plugins );
+    Collections.sort( buildTools );
+    assertEquals( plugins, buildTools );
   }
 
   // -- Configure mojo loader

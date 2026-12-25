@@ -796,6 +796,7 @@ public class CreateSpdxMojo extends AbstractMojo
             DependencyNode parentNode = dependencyGraphBuilder.buildDependencyGraph( request, null );
 
             dependencyBuilder.addMavenDependencies( mavenProjectBuilder, session, mavenProject, parentNode, builder.getProjectPackage() );
+            dependencyBuilder.addBuildPlugins( mavenProjectBuilder, session, mavenProject, builder.getProjectPackage() );
         }
     }
 

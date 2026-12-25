@@ -14,8 +14,13 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
+import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
+import org.apache.maven.artifact.versioning.VersionRange;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Plugin;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.shared.dependency.graph.DependencyNode;
@@ -44,6 +49,7 @@ public abstract class AbstractDependencyBuilder
     protected boolean useArtifactID;
     protected boolean includeTransitiveDependencies;
     private final HashSet<String> usedDependencies = new HashSet<>();
+    private final HashSet<String> usedBuildPlugins = new HashSet<>();
     private ArtifactFilter artifactFilter;
     DateFormat format = new SimpleDateFormat( SpdxConstantsCompatV2.SPDX_DATE_FORMAT );
 
@@ -108,6 +114,52 @@ public abstract class AbstractDependencyBuilder
     }
     
     /**
+     * Adds the build plugins of a Maven project as build tools
+     *
+     * @param mavenProjectBuilder project builder for the repo containing the POM file
+     * @param session Maven session for building the project
+     * @param mavenProject Maven project
+     * @param pkg SPDX Package which is built with the plugins
+     * @throws InvalidSPDXAnalysisException on errors generating SPDX
+     * @throws LicenseMapperException on errors mapping licenses or creating custom licenses
+     */
+    public void addBuildPlugins( ProjectBuilder mavenProjectBuilder, MavenSession session, MavenProject mavenProject,
+                                 CoreModelObject pkg ) throws LicenseMapperException, InvalidSPDXAnalysisException
+    {
+        for ( Plugin plugin : mavenProject.getBuildPlugins() )
+        {
+            if ( usedBuildPlugins.add( plugin.getId() ) )
+            {
+                if ( plugin.getVersion() == null )
+                {
+                    LOG.warn( "No version found for build plugin {}.  A minimal SPDX package will be created.", plugin.getKey() );
+                }
+                addBuildPlugin( pkg, createPluginArtifact( plugin ), mavenProjectBuilder, session, mavenProject );
+            }
+        }
+    }
+
+    /**
+     * @param plugin build plugin
+     * @return artifact for the plugin, whose version is null if the version of the plugin isn't known
+     */
+    private static Artifact createPluginArtifact( Plugin plugin )
+    {
+        try
+        {
+            // an artifact needs a version or a range, and with an open range its version is null
+            VersionRange version = plugin.getVersion() == null ? VersionRange.createFromVersionSpec( "[0,)" )
+                                                               : VersionRange.createFromVersion( plugin.getVersion() );
+            return new DefaultArtifact( plugin.getGroupId(), plugin.getArtifactId(), version,
+                    Artifact.SCOPE_RUNTIME, "maven-plugin", null, new DefaultArtifactHandler( "maven-plugin" ) );
+        }
+        catch ( InvalidVersionSpecificationException e )
+        {
+            throw new IllegalStateException( e );
+        }
+    }
+
+    /**
      * @param artifactFilter filter for the dependencies to include, or null to include all dependencies
      */
     public void setArtifactFilter( @Nullable ArtifactFilter artifactFilter )
@@ -118,6 +170,10 @@ public abstract class AbstractDependencyBuilder
     abstract void addMavenDependency( CoreModelObject parentPackage, DependencyNode dependencyNode, 
                                        ProjectBuilder mavenProjectBuilder,
                                        MavenSession session, MavenProject mavenProject )
+         throws LicenseMapperException, InvalidSPDXAnalysisException;
+
+    abstract void addBuildPlugin( CoreModelObject builtPackage, Artifact plugin, ProjectBuilder mavenProjectBuilder,
+                                  MavenSession session, MavenProject mavenProject )
          throws LicenseMapperException, InvalidSPDXAnalysisException;
     
 

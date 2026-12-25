@@ -109,7 +109,7 @@ public class SpdxV3DependencyBuilder
          }
 
          Element dependencyPackage = createSpdxPackage( dependency, mavenProjectBuilder, session, 
-                                                            mavenProject, useArtifactID );
+                                                            mavenProject.getRemoteArtifactRepositories(), useArtifactID );
          
          spdxDoc.createLifecycleScopedRelationship(spdxDoc.getIdPrefix() +
                  IdGenerator.getIdGenerator().generateId( dependencyPackage.getId() + parentPackage.getId() + relType ) )
@@ -126,6 +126,26 @@ public class SpdxV3DependencyBuilder
              addMavenDependencies( mavenProjectBuilder, session, mavenProject, dependencyNode, dependencyPackage );
          }
      }
+
+    @Override
+    protected void addBuildPlugin( CoreModelObject builtPackage, Artifact plugin, ProjectBuilder mavenProjectBuilder,
+                                   MavenSession session, MavenProject mavenProject )
+         throws LicenseMapperException, InvalidSPDXAnalysisException
+    {
+        Element pluginPackage = plugin.getVersion() == null
+                ? createMinimalSpdxPackage( plugin, plugin.getGroupId() + ":" + plugin.getArtifactId(),
+                        "This package was created for a Maven build plugin.  Its version isn't known, so there is no SPDX or license information." )
+                : createSpdxPackage( plugin, mavenProjectBuilder, session, mavenProject.getPluginArtifactRepositories(), useArtifactID );
+        spdxDoc.createLifecycleScopedRelationship( spdxDoc.getIdPrefix() +
+                IdGenerator.getIdGenerator().generateId( pluginPackage.getId() + builtPackage.getId() + RelationshipType.USES_TOOL ) )
+                  .setRelationshipType( RelationshipType.USES_TOOL )
+                  .setFrom( (SpdxPackage) builtPackage )
+                  .addTo( pluginPackage )
+                  .setScope( LifecycleScopeType.BUILD )
+                  .setComment( "Relationship created based on Maven POM information" )
+                  .build();
+        LOG.debug( "Added relationship of type {} for {}", RelationshipType.USES_TOOL, pluginPackage.getName() );
+    }
     
     /**
      * Translate the scope to the SPDX relationship type
@@ -308,7 +328,7 @@ public class SpdxV3DependencyBuilder
      * @param artifact Maven dependency artifact
      * @param mavenProjectBuilder project builder for the repo containing the POM file
      * @param session Maven session for building the project
-     * @param mavenProject Maven project
+     * @param remoteRepositories remote repositories for the POM file of the artifact
      * @param useArtifactID If true, use ${project.groupId}:${artifactId} as the SPDX package name, otherwise, ${project.name} will be used
      * @return SPDX Package build from the MavenProject metadata
      * @throws InvalidSPDXAnalysisException on errors generating SPDX
@@ -316,7 +336,7 @@ public class SpdxV3DependencyBuilder
      */
     private Element createSpdxPackage( Artifact artifact, 
                                            ProjectBuilder mavenProjectBuilder, MavenSession session,
-                                           MavenProject mavenProject, boolean useArtifactID ) throws LicenseMapperException, InvalidSPDXAnalysisException
+                                           List<ArtifactRepository> remoteRepositories, boolean useArtifactID ) throws LicenseMapperException, InvalidSPDXAnalysisException
     {
         LOG.debug( "Creating SPDX package for artifact {}", artifact.getArtifactId() );
         if ( artifact.getFile() == null )
@@ -415,12 +435,9 @@ public class SpdxV3DependencyBuilder
             // read dependency POMs as leniently as Maven does when it resolves dependencies,
             // so a POM with a stray element (e.g. distributionManagement.status) is not rejected
             request.setValidationLevel( ModelBuildingRequest.VALIDATION_LEVEL_MINIMAL );
-            request.setRemoteRepositories( mavenProject.getRemoteArtifactRepositories() );
+            request.setRemoteRepositories( remoteRepositories );
             for ( ArtifactRepository ar : request.getRemoteRepositories() ) {
                 LOG.debug( "request Remote repository ID: {}", ar.getId() );
-            }
-            for ( ArtifactRepository ar : mavenProject.getRemoteArtifactRepositories() ) {
-                LOG.debug( "Project Remote repository ID: {}", ar.getId() );
             }
             ProjectBuildingResult build = mavenProjectBuilder.build( artifact, request );
             MavenProject depProject = build.getProject();
@@ -445,12 +462,25 @@ public class SpdxV3DependencyBuilder
         }
         LOG.warn( "Error creating SPDX package for dependency artifact ID {}.  A minimal SPDX package will be created.", artifact.getArtifactId() );
         // Create a minimal SPDX package from dependency
-        // Name will be the artifact ID
         LOG.debug( "Dependency {}Using only artifact information to create dependent package", artifact.getArtifactId() );
+        return createMinimalSpdxPackage( artifact, artifact.getArtifactId(),
+                "This package was created for a Maven dependency.  No SPDX or license information could be found in the Maven POM file." );
+    }
+
+    /**
+     * Create an SPDX package with only the information from the artifact itself
+     * @param artifact Maven artifact
+     * @param name name for the package
+     * @param comment comment for the package
+     * @return SPDX Package without any information from a POM file
+     * @throws InvalidSPDXAnalysisException on errors generating SPDX
+     */
+    private Element createMinimalSpdxPackage( Artifact artifact, String name, String comment ) throws InvalidSPDXAnalysisException
+    {
         SpdxPackage pkg = spdxDoc.createSpdxPackage( spdxDoc.getIdPrefix() +
                         IdGenerator.getIdGenerator().generateId( artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() ) )
-                        .setName( artifact.getArtifactId() )
-                        .setComment( "This package was created for a Maven dependency.  No SPDX or license information could be found in the Maven POM file." )
+                        .setName( name )
+                        .setComment( comment )
                         .setPackageVersion( artifact.getBaseVersion() )
                         .addAllExternalIdentifier( SpdxExternalIdBuilder
                                                    .getDefaultExternalIdentifiers( spdxDoc, generatePurls, 
