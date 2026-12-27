@@ -148,28 +148,36 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addMavenDependencies(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.apache.maven.shared.dependency.graph.DependencyNode,org.spdx.core.CoreModelObject)" class="member-name-link">addMavenDependencies</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addBuildPlugins(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.spdx.core.CoreModelObject)" class="member-name-link">addBuildPlugins</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+ org.apache.maven.execution.MavenSession&nbsp;session,
+ org.apache.maven.project.MavenProject&nbsp;mavenProject,
+ org.spdx.core.CoreModelObject&nbsp;pkg)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Adds the build plugins of a Maven project as build tools</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addMavenDependencies(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.apache.maven.shared.dependency.graph.DependencyNode,org.spdx.core.CoreModelObject)" class="member-name-link">addMavenDependencies</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
  org.apache.maven.execution.MavenSession&nbsp;session,
  org.apache.maven.project.MavenProject&nbsp;mavenProject,
  org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;node,
  org.spdx.core.CoreModelObject&nbsp;pkg)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Adds information about Maven dependencies to the list of SPDX Dependencies</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#artifactFileToSpdxFile(java.io.File,org.spdx.core.SpdxCoreConstants.SpdxMajorVersion)" class="member-name-link">artifactFileToSpdxFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#artifactFileToSpdxFile(java.io.File,org.spdx.core.SpdxCoreConstants.SpdxMajorVersion)" class="member-name-link">artifactFileToSpdxFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
  org.spdx.core.SpdxCoreConstants.SpdxMajorVersion&nbsp;versionFilter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Converts an artifact file to an SPDX file</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fixExternalRefId(java.lang.String)" class="member-name-link">fixExternalRefId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;externalRefId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fixExternalRefId(java.lang.String)" class="member-name-link">fixExternalRefId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;externalRefId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Make an external document reference ID valid by replacing any invalid characters with dashes</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setArtifactFilter(org.apache.maven.artifact.resolver.filter.ArtifactFilter)" class="member-name-link">setArtifactFilter</a><wbr>(org.apache.maven.artifact.resolver.filter.ArtifactFilter&nbsp;artifactFilter)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setArtifactFilter(org.apache.maven.artifact.resolver.filter.ArtifactFilter)" class="member-name-link">setArtifactFilter</a><wbr>(org.apache.maven.artifact.resolver.filter.ArtifactFilter&nbsp;artifactFilter)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -267,6 +275,28 @@ org.spdx.core.InvalidSPDXAnalysisException</span></div>
 <dd><code>mavenProject</code> - Maven project</dd>
 <dd><code>node</code> - Dependency node which contains all the dependencies</dd>
 <dd><code>pkg</code> - SPDX Package to attach the dependencies to</dd>
+<dt>Throws:</dt>
+<dd><code>org.spdx.core.InvalidSPDXAnalysisException</code> - on errors generating SPDX</dd>
+<dd><code><a href="LicenseMapperException.html" title="class in org.spdx.maven.utils">LicenseMapperException</a></code> - on errors mapping licenses or creating custom licenses</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="addBuildPlugins(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.spdx.core.CoreModelObject)">
+<h3>addBuildPlugins</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">addBuildPlugins</span><wbr><span class="parameters">(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+ org.apache.maven.execution.MavenSession&nbsp;session,
+ org.apache.maven.project.MavenProject&nbsp;mavenProject,
+ org.spdx.core.CoreModelObject&nbsp;pkg)</span>
+                     throws <span class="exceptions"><a href="LicenseMapperException.html" title="class in org.spdx.maven.utils">LicenseMapperException</a>,
+org.spdx.core.InvalidSPDXAnalysisException</span></div>
+<div class="block">Adds the build plugins of a Maven project as build tools</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>mavenProjectBuilder</code> - project builder for the repo containing the POM file</dd>
+<dd><code>session</code> - Maven session for building the project</dd>
+<dd><code>mavenProject</code> - Maven project</dd>
+<dd><code>pkg</code> - SPDX Package which is built with the plugins</dd>
 <dt>Throws:</dt>
 <dd><code>org.spdx.core.InvalidSPDXAnalysisException</code> - on errors generating SPDX</dd>
 <dd><code><a href="LicenseMapperException.html" title="class in org.spdx.maven.utils">LicenseMapperException</a></code> - on errors mapping licenses or creating custom licenses</dd>

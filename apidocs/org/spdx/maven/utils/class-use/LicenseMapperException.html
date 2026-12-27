@@ -91,32 +91,54 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>void</code></div>
-<div class="col-second even-row-color"><span class="type-name-label">AbstractDependencyBuilder.</span><code><a href="../AbstractDependencyBuilder.html#addMavenDependencies(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.apache.maven.shared.dependency.graph.DependencyNode,org.spdx.core.CoreModelObject)" class="member-name-link">addMavenDependencies</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+<div class="col-first even-row-color"><code>protected void</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">SpdxV2DependencyBuilder.</span><code><a href="../SpdxV2DependencyBuilder.html#addBuildPlugin(org.spdx.core.CoreModelObject,org.apache.maven.artifact.Artifact,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addBuildPlugin</a><wbr>(org.spdx.core.CoreModelObject&nbsp;builtPackage,
+ org.apache.maven.artifact.Artifact&nbsp;plugin,
+ org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
  org.apache.maven.execution.MavenSession&nbsp;session,
- org.apache.maven.project.MavenProject&nbsp;mavenProject,
- org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;node,
- org.spdx.core.CoreModelObject&nbsp;pkg)</code></div>
-<div class="col-last even-row-color">
-<div class="block">Adds information about Maven dependencies to the list of SPDX Dependencies</div>
-</div>
+ org.apache.maven.project.MavenProject&nbsp;mavenProject)</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected void</code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">SpdxV2DependencyBuilder.</span><code><a href="../SpdxV2DependencyBuilder.html#addMavenDependency(org.spdx.core.CoreModelObject,org.apache.maven.shared.dependency.graph.DependencyNode,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addMavenDependency</a><wbr>(org.spdx.core.CoreModelObject&nbsp;parentPackage,
- org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;dependencyNode,
+<div class="col-second odd-row-color"><span class="type-name-label">SpdxV3DependencyBuilder.</span><code><a href="../SpdxV3DependencyBuilder.html#addBuildPlugin(org.spdx.core.CoreModelObject,org.apache.maven.artifact.Artifact,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addBuildPlugin</a><wbr>(org.spdx.core.CoreModelObject&nbsp;builtPackage,
+ org.apache.maven.artifact.Artifact&nbsp;plugin,
  org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
  org.apache.maven.execution.MavenSession&nbsp;session,
  org.apache.maven.project.MavenProject&nbsp;mavenProject)</code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>void</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">AbstractDependencyBuilder.</span><code><a href="../AbstractDependencyBuilder.html#addBuildPlugins(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.spdx.core.CoreModelObject)" class="member-name-link">addBuildPlugins</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+ org.apache.maven.execution.MavenSession&nbsp;session,
+ org.apache.maven.project.MavenProject&nbsp;mavenProject,
+ org.spdx.core.CoreModelObject&nbsp;pkg)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Adds the build plugins of a Maven project as build tools</div>
+</div>
+<div class="col-first odd-row-color"><code>void</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">AbstractDependencyBuilder.</span><code><a href="../AbstractDependencyBuilder.html#addMavenDependencies(org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject,org.apache.maven.shared.dependency.graph.DependencyNode,org.spdx.core.CoreModelObject)" class="member-name-link">addMavenDependencies</a><wbr>(org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+ org.apache.maven.execution.MavenSession&nbsp;session,
+ org.apache.maven.project.MavenProject&nbsp;mavenProject,
+ org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;node,
+ org.spdx.core.CoreModelObject&nbsp;pkg)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Adds information about Maven dependencies to the list of SPDX Dependencies</div>
+</div>
 <div class="col-first even-row-color"><code>protected void</code></div>
-<div class="col-second even-row-color"><span class="type-name-label">SpdxV3DependencyBuilder.</span><code><a href="../SpdxV3DependencyBuilder.html#addMavenDependency(org.spdx.core.CoreModelObject,org.apache.maven.shared.dependency.graph.DependencyNode,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addMavenDependency</a><wbr>(org.spdx.core.CoreModelObject&nbsp;parentPackage,
+<div class="col-second even-row-color"><span class="type-name-label">SpdxV2DependencyBuilder.</span><code><a href="../SpdxV2DependencyBuilder.html#addMavenDependency(org.spdx.core.CoreModelObject,org.apache.maven.shared.dependency.graph.DependencyNode,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addMavenDependency</a><wbr>(org.spdx.core.CoreModelObject&nbsp;parentPackage,
  org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;dependencyNode,
  org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
  org.apache.maven.execution.MavenSession&nbsp;session,
  org.apache.maven.project.MavenProject&nbsp;mavenProject)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>static <a href="../MavenToSpdxLicenseMapper.html" title="class in org.spdx.maven.utils">MavenToSpdxLicenseMapper</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">MavenToSpdxLicenseMapper.</span><code><a href="../MavenToSpdxLicenseMapper.html#getInstance()" class="member-name-link">getInstance</a>()</code></div>
+<div class="col-first odd-row-color"><code>protected void</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">SpdxV3DependencyBuilder.</span><code><a href="../SpdxV3DependencyBuilder.html#addMavenDependency(org.spdx.core.CoreModelObject,org.apache.maven.shared.dependency.graph.DependencyNode,org.apache.maven.project.ProjectBuilder,org.apache.maven.execution.MavenSession,org.apache.maven.project.MavenProject)" class="member-name-link">addMavenDependency</a><wbr>(org.spdx.core.CoreModelObject&nbsp;parentPackage,
+ org.apache.maven.shared.dependency.graph.DependencyNode&nbsp;dependencyNode,
+ org.apache.maven.project.ProjectBuilder&nbsp;mavenProjectBuilder,
+ org.apache.maven.execution.MavenSession&nbsp;session,
+ org.apache.maven.project.MavenProject&nbsp;mavenProject)</code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>static <a href="../MavenToSpdxLicenseMapper.html" title="class in org.spdx.maven.utils">MavenToSpdxLicenseMapper</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">MavenToSpdxLicenseMapper.</span><code><a href="../MavenToSpdxLicenseMapper.html#getInstance()" class="member-name-link">getInstance</a>()</code></div>
+<div class="col-last even-row-color">&nbsp;</div>
 </div>
 <div class="caption"><span>Constructors in <a href="../package-summary.html">org.spdx.maven.utils</a> that throw <a href="../LicenseMapperException.html" title="class in org.spdx.maven.utils">LicenseMapperException</a></span></div>
 <div class="summary-table three-column-summary">
