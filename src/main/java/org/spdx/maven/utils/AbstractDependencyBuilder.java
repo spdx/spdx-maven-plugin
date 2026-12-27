@@ -7,13 +7,19 @@ package org.spdx.maven.utils;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.MavenProject;
@@ -44,6 +50,11 @@ public abstract class AbstractDependencyBuilder
     protected boolean useArtifactID;
     protected boolean includeTransitiveDependencies;
     private final HashSet<String> usedDependencies = new HashSet<>();
+    /**
+     * Remote repositories of the projects built for dependencies so far, by artifact coordinates.
+     * They include the repositories declared in the dependency's own POM and its parent POMs.
+     */
+    private final Map<String, List<ArtifactRepository>> builtRepositories = new HashMap<>();
     private ArtifactFilter artifactFilter;
     DateFormat format = new SimpleDateFormat( SpdxConstantsCompatV2.SPDX_DATE_FORMAT );
 
@@ -107,6 +118,66 @@ public abstract class AbstractDependencyBuilder
         }
     }
     
+    private static String coordinates( Artifact artifact )
+    {
+        return artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion();
+    }
+
+    /**
+     * Remember the repositories of a dependency's project, so the dependencies below it can be read from them
+     * @param artifact dependency artifact the project was built for
+     * @param dependencyProject project built from the dependency's POM
+     */
+    protected void rememberRepositories( Artifact artifact, MavenProject dependencyProject )
+    {
+        List<ArtifactRepository> repositories = dependencyProject.getRemoteArtifactRepositories();
+        if ( Objects.nonNull( repositories ) )
+        {
+            builtRepositories.put( coordinates( artifact ), new ArrayList<>( repositories ) );
+        }
+    }
+
+    /**
+     * Repositories to read a dependency's POM from. A dependency can come from a repository that only a POM
+     * higher up its dependency trail declares, so these are the project's repositories followed by the
+     * repositories of the dependencies above it, outermost first.
+     * @param node dependency node to read the POM for
+     * @param mavenProject Maven project being documented
+     * @return the repositories, without repeating a repository ID
+     */
+    protected List<ArtifactRepository> repositoriesFor( DependencyNode node, MavenProject mavenProject )
+    {
+        Map<String, ArtifactRepository> retval = new LinkedHashMap<>();
+        addRepositories( retval, mavenProject.getRemoteArtifactRepositories() );
+        List<DependencyNode> trail = new ArrayList<>();
+        for ( DependencyNode ancestor = node.getParent(); ancestor != null; ancestor = ancestor.getParent() )
+        {
+            trail.add( ancestor );
+        }
+        Collections.reverse( trail );
+        for ( DependencyNode ancestor : trail )
+        {
+            if ( Objects.nonNull( ancestor.getArtifact() ) )
+            {
+                addRepositories( retval, builtRepositories.get( coordinates( ancestor.getArtifact() ) ) );
+            }
+        }
+        return new ArrayList<>( retval.values() );
+    }
+
+    private static void addRepositories( Map<String, ArtifactRepository> target,
+                                         @Nullable List<ArtifactRepository> repositories )
+    {
+        if ( Objects.isNull( repositories ) )
+        {
+            return;
+        }
+        for ( ArtifactRepository repository : repositories )
+        {
+            target.putIfAbsent( repository.getId(), repository );
+        }
+    }
+
     /**
      * @param artifactFilter filter for the dependencies to include, or null to include all dependencies
      */
