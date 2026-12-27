@@ -190,7 +190,8 @@ public class SpdxV2DependencyBuilder
          }
 
          SpdxElement dependencyPackage = createSpdxPackage( dependency, mavenProjectBuilder, session, 
-                                                            mavenProject, useArtifactID );
+                                                            mavenProject, useArtifactID,
+                                                            repositoriesFor( dependencyNode, mavenProject ) );
 
          if ( relType.toString().endsWith( "_OF" ) )
          {
@@ -354,13 +355,15 @@ public class SpdxV2DependencyBuilder
      * @param session Maven session for building the project
      * @param mavenProject Maven project
      * @param useArtifactID If true, use ${project.groupId}:${artifactId} as the SPDX package name, otherwise, ${project.name} will be used
+     * @param repositories repositories to read the dependency's POM from
      * @return SPDX Package build from the MavenProject metadata
      * @throws InvalidSPDXAnalysisException on errors generating SPDX
      * @throws LicenseMapperException on errors mapping licenses or creating custom licenses
      */
     private SpdxElement createSpdxPackage( Artifact artifact, 
                                            ProjectBuilder mavenProjectBuilder, MavenSession session,
-                                           MavenProject mavenProject, boolean useArtifactID ) throws LicenseMapperException, InvalidSPDXAnalysisException
+                                           MavenProject mavenProject, boolean useArtifactID,
+                                           List<ArtifactRepository> repositories ) throws LicenseMapperException, InvalidSPDXAnalysisException
     {
         LOG.debug( "Creating SPDX package for artifact {}", artifact.getArtifactId() );
         if ( artifact.getFile() == null )
@@ -429,7 +432,7 @@ public class SpdxV2DependencyBuilder
             // read dependency POMs as leniently as Maven does when it resolves dependencies,
             // so a POM with a stray element (e.g. distributionManagement.status) is not rejected
             request.setValidationLevel( ModelBuildingRequest.VALIDATION_LEVEL_MINIMAL );
-            request.setRemoteRepositories( mavenProject.getRemoteArtifactRepositories() );
+            request.setRemoteRepositories( repositories );
             for ( ArtifactRepository ar : request.getRemoteRepositories() ) {
                 LOG.debug( "request Remote repository ID: {}", ar.getId() );
             }
@@ -438,6 +441,7 @@ public class SpdxV2DependencyBuilder
             }
             ProjectBuildingResult build = mavenProjectBuilder.build( artifact, request );
             MavenProject depProject = build.getProject();
+            rememberRepositories( artifact, depProject );
             LOG.debug( "Dependency {}Collecting information from project metadata for {}", artifact.getArtifactId(),
                     depProject.getArtifactId() );
             return createSpdxPackage( depProject, useArtifactID );
