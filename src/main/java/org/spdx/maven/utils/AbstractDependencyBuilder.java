@@ -37,7 +37,10 @@ import org.spdx.maven.OutputFormat;
  * Contains information about package dependencies collected from the Maven dependencies.
  * <p>
  * Subclasses implement dependency information specific to SPDX spec major versions
- * 
+ * <p>
+ * Not thread safe: the mojos create one builder per execution and only that execution uses it,
+ * so the collections it keeps (used dependencies, built repositories) are not synchronized.
+ *
  * @author Gary O'Neall
  *
  */
